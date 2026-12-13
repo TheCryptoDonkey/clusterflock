@@ -32,3 +32,6 @@ native = ["dep:decented-net", "dep:fray-keep", "dep:decented-signet", "dep:nostr
 name = "flock-headless"
 path = "src/bin/flock-headless.rs"
 required-features = ["native"]
+
+[dev-dependencies]
+fray-netlab = { git = "https://github.com/forgesworn/fray", rev = "7943b249bebcb32c6e7d892dbd4f554a8715ca23" }

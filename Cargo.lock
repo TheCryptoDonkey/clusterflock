@@ -1267,6 +1267,7 @@ dependencies = [
  "flock-core",
  "fray-keep",
  "fray-net",
+ "fray-netlab",
  "log",
  "nostr",
  "rand 0.8.8",
@@ -1367,6 +1368,17 @@ dependencies = [
  "socket2 0.5.10",
  "tokio",
  "tokio-tungstenite",
+]
+
+[[package]]
+name = "fray-netlab"
+version = "0.1.0"
+source = "git+https://github.com/forgesworn/fray?rev=7943b249bebcb32c6e7d892dbd4f554a8715ca23#7943b249bebcb32c6e7d892dbd4f554a8715ca23"
+dependencies = [
+ "bytes",
+ "fray-net",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

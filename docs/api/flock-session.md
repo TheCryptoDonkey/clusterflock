@@ -266,3 +266,37 @@ results/lobby screens own that decision. There is no pause online.
 * `flock-headless --smoke [--players N] [--bots B]` (localhost QUIC round,
   default 4 + 2 bots) and `--lan [--bots B] [--seconds S]` (a bounded LAN
   room "Flock test host" for phones on Nearby).
+
+### Queue measurements (2026-12-13)
+
+The app and headless game use a 3,072-byte lossy send queue. Reliable
+course rows, lobby messages and the Fray default are unchanged. Shared
+Keep listeners have their own setting.
+
+Reproduce on an otherwise idle host with the following command.
+
+```sh
+cargo test --locked -p flock-session --test queue -- --ignored --nocapture
+```
+
+The fixture uses a real QUIC client with a signed test identity, a headless
+authority with three bots, seed 7 and 20 ms delay each way. It samples the
+age of the most recent decoded snapshot in simulation ticks every 10 ms
+for ten seconds after warm-up. The shaper limits only downstream traffic,
+with a 4 KiB queue when capped. The three settings run in both orders.
+
+The arm64 M4 runs used Rust 1.94.1, game base `bf34091` and Fray `7943b24`.
+At every queue size both uncapped runs delivered 300/300 snapshots with a
+50 ms p99 age. At 10,000 bytes/s every run delivered 300/300 with an 83 ms
+p99. A separate 5,000 bytes/s run exposed the backlog.
+
+| Queue bytes | Received of 300, first and reverse | p99 age ms, first and reverse | Starved input ticks |
+| ---: | ---: | ---: | ---: |
+| 262144 | 189, 192 | 2516, 2666 | 0, 0 |
+| 8448 | 190, 189 | 1733, 1733 | 0, 0 |
+| 3072 | 185, 190 | 1216, 1216 | 0, 0 |
+
+The smaller queue kept newer positions under congestion at the cost of
+some updates. Even then the newest state could be over a second old.
+The largest snapshot was 253 bytes. These runs cover one remote player.
+Bluetooth, mobile access and busy multi-player paths need separate checks.
