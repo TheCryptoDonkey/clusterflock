@@ -18,6 +18,7 @@ pub mod daily;
 pub mod engine;
 pub mod games;
 pub mod haptics;
+mod joystick;
 pub mod keeps;
 pub mod nostr_fetch;
 pub mod online;
@@ -68,6 +69,8 @@ fn build_engine(opts: Options, data_dir: PathBuf) -> Engine {
 /// Desktop entry point. Returns the process exit code.
 #[cfg(not(target_os = "android"))]
 pub fn run_desktop() -> i32 {
+    // Drain the optional controller pipe even while a menu is open.
+    let _ = joystick::poll();
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info,wgpu_core=warn,wgpu_hal=warn,naga=warn,egui_wgpu=error")).init();
     install_panic_hook();
     let opts = match Options::parse(std::env::args().skip(1)) {

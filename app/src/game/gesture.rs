@@ -217,6 +217,14 @@ impl InputState {
         self.dirs.clear();
         let mut jump_now = false;
         key_edges(keys, &mut self.dirs, &mut jump_now);
+        // Route phone edges through the same diagonal window as keyboard input.
+        let pressed = crate::joystick::poll().pressed;
+        jump_now |= pressed & 1 != 0;
+        for (mask, dir) in [(2, Dir::Up), (4, Dir::Down), (8, Dir::Left), (16, Dir::Right)] {
+            if pressed & mask != 0 {
+                self.dirs.push(dir);
+            }
+        }
         let dirs = std::mem::take(&mut self.dirs);
         self.keys.feed(&dirs, dt, combo_window, &mut self.scratch);
         self.dirs = dirs;
