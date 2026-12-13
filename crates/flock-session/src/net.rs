@@ -49,7 +49,11 @@ const _: () = assert!(decented_net::MAX_RELIABLE_LEN == crate::proto::MAX_RELIAB
 
 /// Network settings for Flock with the data dir where the identity key lives.
 pub fn net_config(data_dir: impl AsRef<Path>) -> NetConfig {
-    NetConfig::new(data_dir.as_ref(), APP_TAG)
+    let mut cfg = NetConfig::new(data_dir.as_ref(), APP_TAG);
+    // A newer snapshot supersedes queued positions. Keep reliable course
+    // rows and lobby messages on their existing budget.
+    cfg.lossy_send_queue_bytes = 3072;
+    cfg
 }
 
 /// This install's network identity (created on first use, stored in `data_dir`).
